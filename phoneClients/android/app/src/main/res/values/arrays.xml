@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="interval_entries">
+        <item>10 seconds</item>
+        <item>30 seconds</item>
+        <item>1 minute</item>
+        <item>5 minutes</item>
+        <item>15 minutes</item>
+        <item>30 minutes</item>
+    </string-array>
+    <string-array name="interval_values">
+        <item>10</item>
+        <item>30</item>
+        <item>60</item>
+        <item>300</item>
+        <item>900</item>
+        <item>1800</item>
+    </string-array>
+    <string-array name="unit_entries">
+        <item>Imperial (mi, mph)</item>
+        <item>Metric (km, km/h)</item>
+    </string-array>
+    <string-array name="unit_values">
+        <item>imperial</item>
+        <item>metric</item>
+    </string-array>
+</resources>

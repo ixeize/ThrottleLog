@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#B4EB00</color>
+    <color name="primary">#B4EB00</color>
+    <color name="colorPrimaryDark">#000000</color>
+    <color name="colorAccent">#00E5FF</color>
+
+    <color name="black">#FFFFFF</color>
+    <color name="white">#000000</color>
+
+    <color name="colorStart">#B4EB00</color>
+    <color name="colorStop">#FF5252</color>
+
+    <color name="surface">#000000</color>
+    <color name="onSurface">#FFFFFF</color>
+    <color name="surfaceVariant">#1C1C1E</color>
+    <color name="onSurfaceVariant">#C7C7CC</color>
+
+    <color name="pulseColor">#B4EB00</color>
+    <color name="telemetryPop">#00E5FF</color>
+</resources>

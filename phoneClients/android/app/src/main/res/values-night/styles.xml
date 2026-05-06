@@ -1,0 +1,23 @@
+<resources>
+<!-- Base application theme. -->
+<style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Primary brand color. -->
+    <item name="colorPrimary">@color/colorPrimary</item>
+    <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+    <item name="colorAccent">@color/colorAccent</item>
+
+    <item name="colorSecondary">@color/colorSecondary</item>
+    <item name="colorTertiary">@color/colorTertiary</item>
+    <item name="colorError">@color/colorError</item>
+
+    <item name="colorSurface">@color/surface</item>
+    <item name="colorOnSurface">@color/onSurface</item>
+    <item name="colorSurfaceVariant">@color/surfaceVariant</item>
+    <item name="colorOnSurfaceVariant">@color/onSurfaceVariant</item>
+
+    <!-- Status bar color. -->
+    <item name="android:statusBarColor">@color/surface</item>
+    <item name="android:windowLightStatusBar">false</item>
+</style>
+
+</resources>

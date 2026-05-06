@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/homeRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface"
+    tools:context="com.websmithing.gpstracker.ui.HomeFragment">
+
+    <!-- Top Telemetry Row -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="32dp"
+        android:paddingTop="12dp"
+        android:gravity="center_vertical"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/tvGForceLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/label_gforce_header"
+                android:textColor="@color/onSurface"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:alpha="0.7"
+                android:letterSpacing="0.1" />
+            <FrameLayout
+                android:id="@+id/gLevelContainer"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:layout_marginTop="4dp">
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/level_outer" />
+                <View
+                    android:id="@+id/gPuck"
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/level_puck" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="2dp"
+            android:layout_height="48dp"
+            android:background="@color/onSurface"
+            android:alpha="0.5" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/tvAltitudeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/label_altitude_header"
+                android:textColor="@color/onSurface"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:alpha="0.7"
+                android:letterSpacing="0.1" />
+            <TextView
+                android:id="@+id/tvHeaderElevation"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/elevation_default"
+                android:textColor="@color/telemetryPop"
+                android:textStyle="bold"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Hero Speed -->
+    <LinearLayout
+        android:id="@+id/speedContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        app:layout_constraintTop_toBottomOf="@id/topBar"
+        app:layout_constraintBottom_toTopOf="@+id/statsContainer">
+
+        <TextView
+            android:id="@+id/tvSpeed"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/default_speed"
+            android:textColor="@color/colorPrimary"
+            android:textSize="180sp"
+            android:includeFontPadding="false"
+            android:fontFamily="sans-serif-condensed-light"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvSpeedUnit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/speed_unit_mph"
+            android:letterSpacing="0.8"
+            android:layout_marginTop="-28dp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+            android:textColor="@color/onSurface"
+            android:alpha="0.6"
+            android:textStyle="bold" />
+
+        <View
+            android:id="@+id/pulseView"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/pulse_circle"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- HUD Toggle Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnHudToggle"
+        style="@style/Widget.Material3.Button.IconButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_margin="16dp"
+        app:icon="@android:drawable/ic_menu_view"
+        app:iconTint="@color/telemetryPop"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Speed Limit Display - Repositioned for professional alignment -->
+    <TextView
+        android:id="@+id/tvSpeedLimit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="18dp"
+        android:layout_marginBottom="4dp"
+        android:text="LIMIT: --"
+        android:textColor="@color/telemetryPop"
+        android:textStyle="bold"
+        android:textSize="13sp"
+        android:textAllCaps="true"
+        android:letterSpacing="0.1"
+        app:layout_constraintBottom_toTopOf="@id/statsContainer"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Balanced Stats Grid -->
+    <LinearLayout
+        android:id="@+id/statsContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:layout_marginBottom="12dp"
+        app:layout_constraintBottom_toTopOf="@id/trackingButton">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/maxSpeedCard"
+                style="@style/DashboardCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+                <LinearLayout style="@style/DashboardCardContent">
+                    <TextView style="@style/DashboardLabel" android:text="@string/max_speed_label" android:id="@+id/tvCurrentMaxSpeedLabel" />
+                    <TextView style="@style/DashboardValue.Cyan" android:id="@+id/tvMaxSpeed" android:text="@string/default_stat" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/avgSpeedCard"
+                style="@style/DashboardCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+                <LinearLayout style="@style/DashboardCardContent">
+                    <TextView style="@style/DashboardLabel" android:text="@string/avg_speed_label" android:id="@+id/tvCurrentAvgSpeedLabel" />
+                    <TextView style="@style/DashboardValue.Cyan" android:id="@+id/tvAvgSpeed" android:text="@string/default_stat" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/distanceCard"
+                style="@style/DashboardCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+                <LinearLayout style="@style/DashboardCardContent">
+                    <TextView style="@style/DashboardLabel" android:text="@string/distance_label_miles" android:id="@+id/tvCurrentDistLabel" />
+                    <TextView style="@style/DashboardValue.Cyan" android:id="@+id/tvDistance" android:text="@string/default_stat" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/accuracyCard"
+                style="@style/DashboardCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+                <LinearLayout style="@style/DashboardCardContent">
+                    <TextView style="@style/DashboardLabel" android:text="@string/accuracy_label" android:id="@+id/tvAccuracyLabel" />
+                    <TextView style="@style/DashboardValue.Cyan" android:id="@+id/tvAccuracy" android:text="@string/accuracy_default" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Action Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/trackingButton"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginVertical="16dp"
+        android:text="@string/btn_start_trip"
+        android:textColor="@color/white"
+        android:textStyle="bold"
+        android:textSize="20sp"
+        app:cornerRadius="24dp"
+        android:backgroundTint="@color/colorStart"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

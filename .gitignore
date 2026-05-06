@@ -1,0 +1,32 @@
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.iws
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+.DS_Store
+
+# Sub-project builds
+**/build/
+
+# Signing secrets
+**/secure/
+*.jks
+*.keystore
+
+# Logs
+*.log
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+
+# Misc
+*.apk
+*.ap_
+*.dex
+*.class

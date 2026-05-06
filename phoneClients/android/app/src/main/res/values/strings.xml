@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ThrottleLog</string>
+
+    <string name="tracking_is_off">Start Tracking</string>
+    <string name="tracking_is_on">Stop Tracking</string>
+    <string name="user_needs_to_restart_tracking">Please restart tracking to change the time interval.</string>
+    <string name="textfields_empty_or_spaces">Please check the highlighted fields. Inputs cannot be empty or contain spaces.</string>
+    <string name="google_play_services_unavailable">Please go into Settings > Apps and enable Google Play Services.</string>
+    <string name="location_unavailable">Please go into Settings > Apps and enable Location.</string>
+
+    <!-- Permissions -->
+    <string name="permission_rationale_foreground_location_title">Location Permission Needed</string>
+    <string name="permission_rationale_foreground_location_message">This app needs access to your location to track your position.</string>
+    <string name="permission_rationale_background_location_title">Background Location Permission Needed</string>
+    <string name="permission_rationale_background_location_message">To track your location even when the app is closed or not in use, please grant \"Allow all the time\" permission.</string>
+    <string name="permission_rationale_background_location_pre_request">This app collects location data to enable tracking even when the app is closed or not in use. This requires the \"Allow all the time\" location permission. Please grant this on the next screen.</string>
+    <string name="permission_denied_foreground_location">Foreground location permission denied. Tracking cannot start.</string>
+    <string name="permission_denied_background_location">Background location permission denied. Tracking may stop when the app is closed.</string>
+    
+    <!-- Background Location Disclosure (Required by Google Play) -->
+    <string name="background_location_disclosure_title">Background Location Access</string>
+    <string name="background_location_disclosure_message">ThrottleLog needs to access your location in the background to continuously track your position even when the app is closed or minimized.\n\nThis location data is used to:\n• Track your real-time GPS coordinates\n• Calculate distance traveled\n• Provide real-time telemetry like speed and G-force\n\nYour location data stays entirely on your device and is never uploaded or shared.</string>
+    <string name="background_location_required_message">Background location access is required for tracking to work properly.</string>
+    <string name="permission_button_grant">Grant</string>
+    <string name="permission_button_deny">Deny</string>
+    <string name="permission_button_settings">Settings</string>
+    <string name="permission_button_continue">Continue</string>
+    <string name="permission_button_cancel">Cancel</string>
+
+    <!-- New UI Display Strings -->
+    <string name="lat_lon_format">Lat: %1$s Lon: %2$s</string>
+    <string name="speed_format_kmh">Speed: %.1f km/h</string>
+    <string name="altitude_format">Altitude: %.0f m</string>
+    <string name="accuracy_format">Accuracy: %.0f m</string>
+    <string name="bearing_format">Bearing: %.0f°</string>
+    <string name="distance_format_km">Distance: %s km</string>
+    <string name="signal_strength_format">GPS Signal: %s</string>
+
+    <string name="lat_lon_default">Lat: -- Lon: --</string>
+    <string name="speed_default">Speed: -- km/h</string>
+    <string name="altitude_default">Altitude: -- m</string>
+    <string name="accuracy_default">Accuracy: -- m</string>
+    <string name="bearing_default">Bearing: --°</string>
+    <string name="distance_default">Distance: -- km</string>
+    <string name="signal_strength_default">GPS Signal: --</string>
+
+    <string name="signal_unknown">Unknown</string>
+    <string name="signal_excellent">Excellent</string>
+    <string name="signal_good">Good</string>
+    <string name="signal_fair">Fair</string>
+    <string name="signal_poor">Poor</string>
+
+    <string name="speed_unit_mph">MPH</string>
+    <string name="max_speed_label">MAX SPEED</string>
+    <string name="avg_speed_label">AVG SPEED</string>
+    <string name="distance_label_miles">DISTANCE (MILES)</string>
+    <string name="btn_view_history">View Trip History</string>
+    <string name="btn_start_trip">START TRIP</string>
+    <string name="btn_stop_trip">STOP TRIP</string>
+    <string name="default_speed">0</string>
+    <string name="default_stat">0.0</string>
+    <string name="elevation_format">%1$d m</string>
+    <string name="elevation_default">0 m</string>
+    <string name="dashboard_accuracy_format">%1$d m</string>
+    <string name="accuracy_label">ACCURACY</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_export">Export trip summary</string>
+    <string name="action_export_image">Export Trip Image</string>
+    <string name="export_preview_title">EXPORT PREVIEW</string>
+    <string name="export_options_header">TELEMETRY TO INCLUDE</string>
+    <string name="option_distance">Distance Traveled</string>
+    <string name="option_speed">Maximum Speed</string>
+    <string name="option_avg_speed">Average Speed</string>
+    <string name="option_duration">Trip Duration</string>
+    <string name="option_gforce">Peak G-Force</string>
+    <string name="option_turns">Turn Count</string>
+    <string name="option_harsh">Harsh Driving Events</string>
+    <string name="option_elevation">Peak Altitude</string>
+    <string name="option_accuracy">Average GPS Accuracy</string>
+    <string name="btn_share_telemetry">SHARE TELEMETRY</string>
+    <string name="btn_cancel">CANCEL</string>
+    <string name="label_recent_badges">RECENT BADGES</string>
+    <string name="badge_empty">No badges yet!</string>
+    <string name="badge_format">%1$s: %2$s</string>
+    <string name="label_gforce_header">G-FORCE</string>
+    <string name="label_altitude_header">ALTITUDE</string>
+    <string name="btn_path">Path</string>
+    <string name="btn_map">Map</string>
+    <string name="confirm_delete_title">Clear All History</string>
+    <string name="confirm_delete_msg">Are you sure you want to delete all trips? This action is permanent.</string>
+    <string name="btn_delete">Delete</string>
+    <string name="label_duration">DURATION</string>
+    <string name="label_max_gforce">MAX G-FORCE</string>
+    <string name="label_harsh_events">HARSH EVENTS</string>
+    <string name="label_turns">TURNS</string>
+    <string name="gforce_format">%.2f G</string>
+    <string name="default_gforce">1.00 G</string>
+
+    <string name="label_distance">DISTANCE</string>
+    <string name="label_max_speed">MAX SPEED</string>
+
+    <string name="history_distance_format">%1$s mi</string>
+    <string name="history_max_speed_format">%1$s mph</string>
+    <string name="history_elevation_format">Peak: %1$d m</string>
+    <string name="history_duration_label">Duration: %1$s</string>
+    <string name="history_empty">No trips recorded yet</string>
+
+    <string name="nav_current_trip">Current Trip</string>
+    <string name="nav_history">History</string>
+    <string name="nav_performance">Performance</string>
+    <string name="btn_test_0_60">0-60</string>
+    <string name="btn_test_1_4_mile">1/4 MILE</string>
+    <string name="btn_test_lap">LAP</string>
+    <string name="btn_mark_start">MARK START</string>
+    <string name="last_lap_format">LAST LAP: %s</string>
+    <string name="perf_header">PERFORMANCE TIMER</string>
+    <string name="perf_state_idle">IDLE</string>
+    <string name="perf_timer_default">0.00s</string>
+    <string name="perf_state_ready">READY</string>
+    <string name="perf_state_running">RUNNING</string>
+    <string name="perf_state_finished">FINISHED</string>
+    <string name="btn_reset">RESET</string>
+    <string name="perf_records_header">RECENT RUNS</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_settings">Settings</string>
+    <string name="settings_driver_profile">DRIVER PROFILE</string>
+    <string name="settings_tracking_preferences">TRACKING PREFERENCES</string>
+    <string name="settings_dashboard_customization">DASHBOARD CUSTOMIZATION</string>
+    <string name="btn_erase_data">ERASE ALL TRACKING DATA</string>
+    <string name="app_version_info">Version 1.5.0\nBuilt for Performance</string>
+    <string name="nav_trip_detail">Trip Detail</string>
+
+    <string name="label_total_dist_mi">TOTAL MI</string>
+    <string name="label_total_dist_km">TOTAL KM</string>
+    <string name="label_max_speed_mph">MAX MPH</string>
+    <string name="label_max_speed_kmh">MAX KM/H</string>
+    <string name="label_trips">TRIPS</string>
+
+    <string name="speed_unit_kmh">KM/H</string>
+    <string name="distance_label_km">DISTANCE (KM)</string>
+
+    <string name="history_distance_format_km">%1$s km</string>
+    <string name="history_max_speed_format_kmh">%1$s km/h</string>
+
+    <string name="profile_all_time_stats">All-Time Stats</string>
+    <string name="profile_achievements">Achievements</string>
+
+    <!-- Added during cleanup -->
+    <string name="toast_trip_started">Trip Started</string>
+    <string name="snackbar_weekly_recap_empty">Drive more this week to see your recap!</string>
+    <string name="weekly_trips_format">%1$d TRIPS</string>
+    <string name="weekly_local_roads">LOCAL ROADS</string>
+    <string name="share_weekly_wrapped">Share Weekly Wrapped</string>
+    <string name="share_trip_summary">Share Trip Summary</string>
+    <string name="clear_all_data_title">Clear All Data</string>
+    <string name="clear_all_data_msg">Are you sure you want to delete all trip history? This cannot be undone.</string>
+    <string name="label_gps_accuracy">Required GPS Accuracy: %1$d m</string>
+    <string name="label_min_moving_speed">Minimum Moving Speed: %.1f m/s</string>
+    <string name="label_auto_stop_never">Auto-Stop Trip After: Never</string>
+    <string name="label_auto_stop_format">Auto-Stop Trip After: %1$d min</string>
+    <string name="label_oil_change_format">Oil Change: %,d mi</string>
+    <string name="label_tire_rotation_format">Tire Rotation: %,d mi</string>
+    <string name="label_oil_life_format">Oil Life: %1$d%% (%2$d mi left)</string>
+    <string name="label_tires_format">Tires: %1$d%% (%2$d mi left)</string>
+    <string name="dialog_background_tracking_title">Background Tracking</string>
+    <string name="dialog_background_tracking_msg">To track your trip accurately while the screen is off or while using other apps, please select \'Allow all the time\' in the next screen.</string>
+    <string name="toast_background_location_denied">Background location denied. Tracking might stop when screen is off.</string>
+    <string name="toast_location_permission_required">Location permission required to track trips.</string>
+    <string name="label_speed_limit_format">LIMIT: %1$s</string>
+    <string name="export_trip_telemetry">TRIP TELEMETRY</string>
+    <string name="export_weekly">WEEKLY</string>
+    <string name="export_wrapped">WRAPPED</string>
+    <string name="export_you_went_on">YOU WENT ON</string>
+    <string name="export_your_fastest_was">YOUR FASTEST WAS</string>
+    <string name="export_averaging">AVERAGING</string>
+    <string name="export_your_favorite_road">YOUR FAVORITE ROAD</string>
+    <string name="label_peak_alt">PEAK ALT</string>
+    <string name="label_avg_accuracy">AVG ACCURACY</string>
+    <string name="label_total_turns">TOTAL TURNS</string>
+
+</resources>

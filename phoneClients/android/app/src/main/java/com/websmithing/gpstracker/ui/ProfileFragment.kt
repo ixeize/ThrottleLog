@@ -94,7 +94,7 @@ class ProfileFragment : Fragment() {
         
         weeklyWrappedEntry = view.findViewById(R.id.weeklyWrappedEntry)
 
-        rvAchievements.layoutManager = LinearLayoutManager(requireContext())
+        rvAchievements.layoutManager = androidx.recyclerview.widget.GridLayoutManager(requireContext(), 2)
     }
 
     private fun setupListeners() {
@@ -196,7 +196,11 @@ class ProfileFragment : Fragment() {
 
     private fun refreshAchievementList() {
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.achievements.collect { unlocked ->
+            combine(
+                viewModel.achievements,
+                viewModel.totalDistanceAllTime,
+                viewModel.maxSpeedAllTime
+            ) { unlocked, totalDist, maxSpeed ->
                 val allPossible = viewModel.getAllPossibleAchievements()
                 val listToDisplay = if (showOnlyUnlocked) {
                     unlocked
@@ -205,7 +209,15 @@ class ProfileFragment : Fragment() {
                         unlocked.find { it.id == possible.id } ?: possible.copy(unlockedAt = null)
                     }
                 }
-                rvAchievements.adapter = AchievementAdapter(listToDisplay)
+                
+                val stats = mapOf(
+                    "totalDistance" to totalDist,
+                    "maxSpeed" to maxSpeed
+                )
+                
+                listToDisplay to stats
+            }.collect { (list, stats) ->
+                rvAchievements.adapter = AchievementAdapter(list, stats)
             }
         }
     }
@@ -290,17 +302,20 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    class AchievementAdapter(private val achievements: List<AchievementEntity>) :
-        RecyclerView.Adapter<AchievementAdapter.ViewHolder>() {
+    class AchievementAdapter(
+        private val achievements: List<AchievementEntity>,
+        private val currentStats: Map<String, Float> // Added for progress calculation
+    ) : RecyclerView.Adapter<AchievementAdapter.ViewHolder>() {
 
         class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-            val title: TextView = view.findViewById(android.R.id.text1)
-            val desc: TextView = view.findViewById(android.R.id.text2)
+            val title: TextView = view.findViewById(R.id.tvBadgeTitle)
+            val icon: android.widget.ImageView = view.findViewById(R.id.ivBadge)
+            val progress: LinearProgressIndicator = view.findViewById(R.id.badgeProgress)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val view = LayoutInflater.from(parent.context)
-                .inflate(android.R.layout.simple_list_item_2, parent, false)
+                .inflate(R.layout.item_achievement, parent, false)
             return ViewHolder(view)
         }
 
@@ -309,12 +324,36 @@ class ProfileFragment : Fragment() {
             val isUnlocked = item.unlockedAt != null
             
             holder.title.text = item.title
-            holder.desc.text = if (isUnlocked) item.description else "Locked: ${item.description}"
+            holder.title.alpha = if (isUnlocked) 1.0f else 0.5f
+            holder.icon.alpha = if (isUnlocked) 1.0f else 0.3f
             
-            val cyan = holder.itemView.context.getColor(R.color.telemetryPop)
-            holder.title.setTextColor(cyan)
-            holder.desc.setTextColor(android.graphics.Color.WHITE)
-            holder.itemView.alpha = if (isUnlocked) 1.0f else 0.4f
+            if (isUnlocked) {
+                holder.progress.visibility = View.GONE
+            } else {
+                val p = calculateProgress(item.id, currentStats)
+                if (p > 0f) {
+                    holder.progress.visibility = View.VISIBLE
+                    holder.progress.progress = (p * 100).toInt()
+                } else {
+                    holder.progress.visibility = View.GONE
+                }
+            }
+        }
+
+        private fun calculateProgress(id: String, stats: Map<String, Float>): Float {
+            val totalDist = stats["totalDistance"] ?: 0f
+            val maxSpeed = stats["maxSpeed"] ?: 0f
+            val maxElev = stats["maxElevation"] ?: 0f
+            
+            return when(id) {
+                "road_warrior" -> (totalDist / 16093.4f).coerceIn(0f, 1f) // 10 miles
+                "centurion" -> (totalDist / 160934f).coerceIn(0f, 1f) // 100 miles
+                "mountain_goat" -> (maxElev / 500f).coerceIn(0f, 1f)
+                "speed_demon" -> (maxSpeed / 29.05f).coerceIn(0f, 1f) // 65 mph
+                "triple_digits" -> (maxSpeed / 44.7f).coerceIn(0f, 1f) // 100 mph
+                "high_altitude" -> (maxElev / 1000f).coerceIn(0f, 1f)
+                else -> 0f
+            }
         }
 
         override fun getItemCount() = achievements.size

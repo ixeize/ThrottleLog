@@ -17,6 +17,7 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.websmithing.gpstracker.R
 import com.websmithing.gpstracker.data.local.PerformanceRecord
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.text.DecimalFormat
 
@@ -33,6 +34,10 @@ class PerformanceFragment : Fragment() {
     private lateinit var toggleTestType: MaterialButtonToggleGroup
     private lateinit var rvRecords: RecyclerView
     private lateinit var adapter: PerformanceAdapter
+
+    private lateinit var tvBest0To60: TextView
+    private lateinit var tvBest14Mile: TextView
+    private lateinit var tvBestTopSpeed: TextView
 
     private val timerFormatter = DecimalFormat("0.00s")
 
@@ -68,6 +73,10 @@ class PerformanceFragment : Fragment() {
         btnMarkLap = view.findViewById(R.id.btnMarkLap)
         toggleTestType = view.findViewById(R.id.toggleTestType)
         rvRecords = view.findViewById(R.id.rvPerfRecords)
+        
+        tvBest0To60 = view.findViewById(R.id.tvBest0To60)
+        tvBest14Mile = view.findViewById(R.id.tvBest14Mile)
+        tvBestTopSpeed = view.findViewById(R.id.tvBestTopSpeed)
     }
 
     private fun setupRecyclerView() {
@@ -142,6 +151,26 @@ class PerformanceFragment : Fragment() {
                 launch {
                     viewModel.lastLapTime.collect { time ->
                         tvLastLap.text = getString(R.string.last_lap_format, timerFormatter.format(time))
+                    }
+                }
+
+                launch {
+                    combine(viewModel.performanceResults, viewModel.maxSpeedAllTime, viewModel.unitSystem) { results: List<PerformanceRecord>, maxSpeed: Float, system: String ->
+                        val b060 = results.filter { it.type == "0-60 MPH" }.minByOrNull { it.value }
+                        val b14m = results.filter { it.type == "1/4 MILE" }.minByOrNull { it.value }
+                        Triple(b060, b14m, maxSpeed to system)
+                    }.collect { data ->
+                        val b060 = data.first
+                        val b14m = data.second
+                        val speedData = data.third
+                        
+                        tvBest0To60.text = b060?.let { timerFormatter.format(it.value) } ?: "--s"
+                        tvBest14Mile.text = b14m?.let { timerFormatter.format(it.value) } ?: "--s"
+                        
+                        val maxSpeed = speedData.first
+                        val system = speedData.second
+                        val converted = if (system == "metric") maxSpeed * 3.6f else maxSpeed * 2.23694f
+                        tvBestTopSpeed.text = "${converted.toInt()} ${if (system == "metric") "KM/H" else "MPH"}"
                     }
                 }
             }

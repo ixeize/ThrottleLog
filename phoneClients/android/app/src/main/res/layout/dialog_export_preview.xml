@@ -74,7 +74,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/option_distance"
-                        android:textColor="@color/white"
+                        android:textColor="@color/onSurface"
                         app:buttonTint="@color/telemetryPop"
                         android:checked="true" />
 
@@ -83,7 +83,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/option_speed"
-                        android:textColor="@color/white"
+                        android:textColor="@color/onSurface"
                         app:buttonTint="@color/telemetryPop"
                         android:checked="true" />
 
@@ -92,7 +92,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/option_avg_speed"
-                        android:textColor="@color/white"
+                        android:textColor="@color/onSurface"
                         app:buttonTint="@color/telemetryPop"
                         android:checked="true" />
 
@@ -101,7 +101,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/option_duration"
-                        android:textColor="@color/white"
+                        android:textColor="@color/onSurface"
                         app:buttonTint="@color/telemetryPop"
                         android:checked="true" />
 
@@ -110,7 +110,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/option_gforce"
-                        android:textColor="@color/white"
+                        android:textColor="@color/onSurface"
                         app:buttonTint="@color/telemetryPop"
                         android:checked="true" />
 
@@ -119,7 +119,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/option_turns"
-                        android:textColor="@color/white"
+                        android:textColor="@color/onSurface"
                         app:buttonTint="@color/telemetryPop"
                         android:checked="true" />
 
@@ -128,7 +128,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/option_harsh"
-                        android:textColor="@color/white"
+                        android:textColor="@color/onSurface"
                         app:buttonTint="@color/telemetryPop"
                         android:checked="true" />
 
@@ -137,7 +137,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/option_elevation"
-                        android:textColor="@color/white"
+                        android:textColor="@color/onSurface"
                         app:buttonTint="@color/telemetryPop"
                         android:checked="true" />
 
@@ -146,7 +146,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/option_accuracy"
-                        android:textColor="@color/white"
+                        android:textColor="@color/onSurface"
                         app:buttonTint="@color/telemetryPop"
                         android:checked="true" />
 

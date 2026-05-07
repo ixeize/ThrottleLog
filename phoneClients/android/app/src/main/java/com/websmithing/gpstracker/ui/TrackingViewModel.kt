@@ -34,7 +34,7 @@ open class TrackingViewModel @Inject constructor(
     val maxSpeed: StateFlow<Float> = locationRepository.maxSpeed
     val avgSpeed: StateFlow<Float> = locationRepository.avgSpeed
     val liveGForce: StateFlow<GForceData> = locationRepository.liveGForce
-    val currentSpeedLimit: StateFlow<Int?> = locationRepository.currentSpeedLimit
+    val currentSpeedLimit: StateFlow<Float?> = locationRepository.currentSpeedLimit
 
     val allTrips: Flow<List<TripEntity>> = locationRepository.allTrips
     val totalDistanceAllTime: Flow<Float> = locationRepository.totalDistanceAllTime

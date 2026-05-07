@@ -21,13 +21,20 @@ import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.PolylineOptions
+import com.google.android.gms.maps.model.RoundCap
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.github.mikephil.charting.charts.LineChart
+import com.github.mikephil.charting.charts.ScatterChart
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
+import com.github.mikephil.charting.data.ScatterData
+import com.github.mikephil.charting.data.ScatterDataSet
+import com.github.mikephil.charting.highlight.Highlight
+import com.github.mikephil.charting.listener.OnChartValueSelectedListener
 import com.websmithing.gpstracker.R
 import com.websmithing.gpstracker.data.local.TripEntity
 import com.websmithing.gpstracker.data.local.TripPointEntity
@@ -53,6 +60,8 @@ class TripDetailFragment : Fragment() {
     private lateinit var mapContainer: View
     private lateinit var toggleGroup: MaterialButtonToggleGroup
     private lateinit var speedChart: LineChart
+    private lateinit var btnResetChartZoom: MaterialButton
+    private lateinit var ggChart: ScatterChart
     
     private lateinit var tvTitle: TextView
     private lateinit var tvDate: TextView
@@ -67,6 +76,7 @@ class TripDetailFragment : Fragment() {
 
     private lateinit var btnExportGPX: MaterialButton
     private lateinit var btnExportCSV: MaterialButton
+    private lateinit var switchHeatmap: MaterialSwitch
 
     private lateinit var cardScrubSnapshot: View
     private lateinit var tvScrubSpeed: TextView
@@ -119,6 +129,7 @@ class TripDetailFragment : Fragment() {
             
             displayTrip(trip, points, system)
             setupChart(points, system)
+            setupGGChart(points)
             setupMap(points)
         }
     }
@@ -133,6 +144,8 @@ class TripDetailFragment : Fragment() {
         mapContainer = view.findViewById(R.id.mapContainer)
         toggleGroup = view.findViewById(R.id.toggleGroup)
         speedChart = view.findViewById(R.id.speedChart)
+        btnResetChartZoom = view.findViewById(R.id.btnResetChartZoom)
+        ggChart = view.findViewById(R.id.ggChart)
         
         tvTitle = view.findViewById(R.id.tvDetailTitle)
         tvDate = view.findViewById(R.id.tvDetailDate)
@@ -147,6 +160,7 @@ class TripDetailFragment : Fragment() {
         
         btnExportGPX = view.findViewById(R.id.btnExportGPX)
         btnExportCSV = view.findViewById(R.id.btnExportCSV)
+        switchHeatmap = view.findViewById(R.id.switchHeatmap)
         
         cardScrubSnapshot = view.findViewById(R.id.cardScrubSnapshot)
         tvScrubSpeed = view.findViewById(R.id.tvScrubSpeed)
@@ -158,6 +172,14 @@ class TripDetailFragment : Fragment() {
         
         btnExportGPX.setOnClickListener { exportData("gpx") }
         btnExportCSV.setOnClickListener { exportData("csv") }
+        btnResetChartZoom.setOnClickListener { 
+            speedChart.fitScreen()
+            btnResetChartZoom.visibility = View.GONE
+        }
+        
+        switchHeatmap.setOnCheckedChangeListener { _, _ -> 
+            updatePathVisualization()
+        }
         
         toggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) {
@@ -203,23 +225,94 @@ class TripDetailFragment : Fragment() {
             axisLeft.textColor = Color.LTGRAY
             axisLeft.gridColor = Color.parseColor("#1C1C1E")
             setTouchEnabled(true)
+            isDragEnabled = true
+            isScaleXEnabled = true
+            isScaleYEnabled = true
+            setPinchZoom(true)
 
-            setOnChartValueSelectedListener(object : com.github.mikephil.charting.listener.OnChartValueSelectedListener {
-                override fun onValueSelected(e: Entry?, h: com.github.mikephil.charting.highlight.Highlight?) {
+            setOnChartValueSelectedListener(object : OnChartValueSelectedListener {
+                override fun onValueSelected(e: Entry?, h: Highlight?) {
                     e?.let { entry ->
                         val index = entry.x.toInt()
                         if (index in points.indices) {
                             showScrubPoint(points[index], unitSystem)
+                            syncGGHighlight(index)
                         }
                     }
                 }
                 override fun onNothingSelected() {
                     cardScrubSnapshot.visibility = View.GONE
+                    ggChart.highlightValue(null)
                 }
             })
 
+            onChartGestureListener = object : com.github.mikephil.charting.listener.OnChartGestureListener {
+                override fun onChartGestureStart(me: android.view.MotionEvent?, lastPerformedGesture: com.github.mikephil.charting.listener.ChartTouchListener.ChartGesture?) {}
+                override fun onChartGestureEnd(me: android.view.MotionEvent?, lastPerformedGesture: com.github.mikephil.charting.listener.ChartTouchListener.ChartGesture?) {
+                    btnResetChartZoom.visibility = if (viewPortHandler.isFullyZoomedOut) View.GONE else View.VISIBLE
+                }
+                override fun onChartLongPressed(me: android.view.MotionEvent?) {}
+                override fun onChartDoubleTapped(me: android.view.MotionEvent?) {
+                    btnResetChartZoom.visibility = View.VISIBLE
+                }
+                override fun onChartSingleTapped(me: android.view.MotionEvent?) {}
+                override fun onChartFling(me1: android.view.MotionEvent?, me2: android.view.MotionEvent?, velocityX: Float, velocityY: Float) {}
+                override fun onChartScale(me: android.view.MotionEvent?, scaleX: Float, scaleY: Float) {
+                    btnResetChartZoom.visibility = if (viewPortHandler.isFullyZoomedOut) View.GONE else View.VISIBLE
+                }
+                override fun onChartTranslate(me: android.view.MotionEvent?, dX: Float, dY: Float) {}
+            }
+
             animateX(800)
             invalidate()
+        }
+    }
+
+    private fun setupGGChart(points: List<TripPointEntity>) {
+        val entries = points.map { 
+            Entry(it.gX, it.gY) 
+        }
+        
+        val dataSet = ScatterDataSet(entries, "G-Force").apply {
+            setDrawValues(false)
+            setScatterShape(ScatterChart.ScatterShape.CIRCLE)
+            color = Color.parseColor("#00E5FF")
+            scatterShapeSize = 8f
+            setHighLightColor(Color.RED)
+            setDrawHighlightIndicators(true)
+        }
+
+        ggChart.apply {
+            data = ScatterData(dataSet)
+            description.isEnabled = false
+            legend.isEnabled = false
+            xAxis.apply {
+                axisMinimum = -1.5f
+                axisMaximum = 1.5f
+                textColor = Color.GRAY
+                gridColor = Color.parseColor("#1C1C1E")
+                setDrawLabels(true)
+            }
+            axisLeft.apply {
+                axisMinimum = -1.5f
+                axisMaximum = 1.5f
+                textColor = Color.GRAY
+                gridColor = Color.parseColor("#1C1C1E")
+                setDrawLabels(true)
+            }
+            axisRight.isEnabled = false
+            setTouchEnabled(true)
+            
+            // Draw crosshairs
+            setDrawGridBackground(false)
+            
+            invalidate()
+        }
+    }
+
+    private fun syncGGHighlight(index: Int) {
+        if (index in 0 until points.size) {
+            ggChart.highlightValue(index.toFloat(), 0)
         }
     }
 
@@ -236,6 +329,77 @@ class TripDetailFragment : Fragment() {
             val ll = LatLng(point.latitude, point.longitude)
             map.animateCamera(CameraUpdateFactory.newLatLng(ll))
         }
+    }
+
+    private fun updatePathVisualization() {
+        if (!::points.isInitialized) return
+        setupMap(points)
+        
+        val exporter = TripImageExporter(requireContext())
+        val previewBitmap = if (switchHeatmap.isChecked) {
+            exporter.createHeatmapPreview(points, 800, 600)
+        } else {
+            exporter.createPathPreview(points, 800, 600)
+        }
+        ivTripPath.setImageBitmap(previewBitmap)
+    }
+
+    private fun setupMap(points: List<TripPointEntity>) {
+        if (points.isEmpty()) return
+        val map = googleMap ?: return
+        map.clear()
+        
+        if (switchHeatmap.isChecked) {
+            drawHeatmapOnMap(map, points)
+        } else {
+            val pathOptions = PolylineOptions().apply {
+                color(Color.parseColor("#B4EB00"))
+                width(12f)
+            }
+            points.forEach { pt -> pathOptions.add(LatLng(pt.latitude, pt.longitude)) }
+            map.addPolyline(pathOptions)
+        }
+        
+        val boundsBuilder = LatLngBounds.Builder()
+        points.forEach { boundsBuilder.include(LatLng(it.latitude, it.longitude)) }
+        try {
+            map.moveCamera(CameraUpdateFactory.newLatLngBounds(boundsBuilder.build(), 120))
+        } catch (e: Exception) {}
+    }
+
+    private fun drawHeatmapOnMap(map: GoogleMap, points: List<TripPointEntity>) {
+        if (points.size < 2) return
+        val maxSpeed = points.maxOf { it.speed }.coerceAtLeast(1f)
+        
+        for (i in 0 until points.size - 1) {
+            val p1 = points[i]
+            val p2 = points[i+1]
+            val avgSpeed = (p1.speed + p2.speed) / 2f
+            val ratio = avgSpeed / maxSpeed
+            
+            val color = interpolateColor(ratio)
+            map.addPolyline(PolylineOptions()
+                .add(LatLng(p1.latitude, p1.longitude), LatLng(p2.latitude, p2.longitude))
+                .color(color)
+                .width(14f)
+                .startCap(RoundCap())
+                .endCap(RoundCap()))
+        }
+    }
+
+    private fun interpolateColor(ratio: Float): Int {
+        val colors = intArrayOf(Color.BLUE, Color.CYAN, Color.GREEN, Color.YELLOW, Color.RED)
+        val idx = (ratio * (colors.size - 1)).toInt().coerceIn(0, colors.size - 2)
+        val localRatio = (ratio * (colors.size - 1)) - idx
+        
+        val start = colors[idx]
+        val end = colors[idx + 1]
+        
+        return Color.rgb(
+            (Color.red(start) + (Color.red(end) - Color.red(start)) * localRatio).toInt(),
+            (Color.green(start) + (Color.green(end) - Color.green(start)) * localRatio).toInt(),
+            (Color.blue(start) + (Color.blue(end) - Color.blue(start)) * localRatio).toInt()
+        )
     }
 
     private fun exportData(format: String) {
@@ -266,30 +430,6 @@ class TripDetailFragment : Fragment() {
             file.writeText(content)
             FileProvider.getUriForFile(requireContext(), "${requireContext().applicationContext.packageName}.fileprovider", file)
         } catch (e: Exception) { null }
-    }
-
-    private fun setupMap(points: List<TripPointEntity>) {
-        if (points.isEmpty()) return
-        val map = googleMap ?: return
-        
-        val pathOptions = PolylineOptions().apply {
-            color(Color.parseColor("#B4EB00"))
-            width(12f)
-        }
-        
-        val boundsBuilder = LatLngBounds.Builder()
-        points.forEach { pt ->
-            val ll = LatLng(pt.latitude, pt.longitude)
-            pathOptions.add(ll)
-            boundsBuilder.include(ll)
-        }
-        
-        map.clear()
-        map.addPolyline(pathOptions)
-        
-        try {
-            map.moveCamera(CameraUpdateFactory.newLatLngBounds(boundsBuilder.build(), 120))
-        } catch (e: Exception) {}
     }
 
     private fun displayTrip(trip: TripEntity, points: List<TripPointEntity>, unitSystem: String) {

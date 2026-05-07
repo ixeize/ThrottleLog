@@ -33,6 +33,8 @@ data class TripPointEntity(
     val bearing: Float,
     val accuracy: Float,
     val gForce: Float,
+    val gX: Float = 0f,
+    val gY: Float = 0f,
     val timestamp: Long,
     val isTurn: Boolean = false,
     val isHarshEvent: Boolean = false

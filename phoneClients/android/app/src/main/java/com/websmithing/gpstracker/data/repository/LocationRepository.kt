@@ -22,7 +22,7 @@ interface LocationRepository {
     val avgSpeed: StateFlow<Float>
     
     val liveGForce: StateFlow<GForceData>
-    val currentSpeedLimit: StateFlow<Int?>
+    val currentSpeedLimit: StateFlow<Float?>
 
     val allTrips: Flow<List<TripEntity>>
     val totalDistanceAllTime: Flow<Float>
@@ -48,7 +48,7 @@ interface LocationRepository {
     suspend fun startNewTrip(): Long
     suspend fun stopCurrentTrip()
     suspend fun saveLocation(location: Location)
-    suspend fun saveLocationWithGForce(location: Location, gForce: Float)
+    suspend fun saveLocationWithGForce(location: Location, gX: Float, gY: Float, gTotal: Float)
     suspend fun updateLiveGForce(x: Float, y: Float, total: Float)
     suspend fun resetLocationState()
     suspend fun getTripPoints(tripId: Long): List<com.websmithing.gpstracker.data.local.TripPointEntity>

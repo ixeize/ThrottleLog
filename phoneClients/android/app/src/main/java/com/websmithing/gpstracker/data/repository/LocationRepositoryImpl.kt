@@ -46,8 +46,8 @@ class LocationRepositoryImpl @Inject constructor(
     private val _liveGForce = MutableStateFlow(GForceData(0f, 0f, 1f))
     override val liveGForce: StateFlow<GForceData> = _liveGForce.asStateFlow()
 
-    private val _currentSpeedLimit = MutableStateFlow<Int?>(null)
-    override val currentSpeedLimit: StateFlow<Int?> = _currentSpeedLimit.asStateFlow()
+    private val _currentSpeedLimit = MutableStateFlow<Float?>(null)
+    override val currentSpeedLimit: StateFlow<Float?> = _currentSpeedLimit.asStateFlow()
 
     private val _isPerformanceMode = MutableStateFlow(false)
     override val isPerformanceMode: StateFlow<Boolean> = _isPerformanceMode.asStateFlow()
@@ -320,10 +320,10 @@ class LocationRepositoryImpl @Inject constructor(
     }
 
     override suspend fun saveLocation(location: Location) {
-        saveLocationWithGForce(location, 0f)
+        saveLocationWithGForce(location, 0f, 0f, 0f)
     }
 
-    override suspend fun saveLocationWithGForce(location: Location, gForce: Float) {
+    override suspend fun saveLocationWithGForce(location: Location, gX: Float, gY: Float, gTotal: Float) {
         if (location.accuracy > accuracyThreshold) {
             Timber.d("Ignoring low accuracy location: ${location.accuracy}m")
             return
@@ -334,8 +334,8 @@ class LocationRepositoryImpl @Inject constructor(
             var isTurn = false
             var isHarsh = false
             
-            if (gForce > _maxGForce) _maxGForce = gForce
-            if (gForce > 2.0f) {
+            if (gTotal > _maxGForce) _maxGForce = gTotal
+            if (gTotal > 2.0f) {
                 isHarsh = true
                 _harshEvents++
             }
@@ -397,7 +397,9 @@ class LocationRepositoryImpl @Inject constructor(
                     elevation = location.altitude,
                     bearing = location.bearing,
                     accuracy = location.accuracy,
-                    gForce = gForce,
+                    gForce = gTotal,
+                    gX = gX,
+                    gY = gY,
                     timestamp = location.time,
                     isTurn = isTurn,
                     isHarshEvent = isHarsh
@@ -622,13 +624,13 @@ class LocationRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun fetchSpeedLimitFromOverpass(lat: Double, lon: Double): Int? {
+    private fun fetchSpeedLimitFromOverpass(lat: Double, lon: Double): Float? {
         val radius = 100.0
         val query = "[out:json];way(around:$radius,$lat,$lon)[maxspeed];out tags;"
         val url = java.net.URL("https://overpass-api.de/api/interpreter?data=" + java.net.URLEncoder.encode(query, "UTF-8"))
         val connection = url.openConnection() as java.net.HttpURLConnection
         connection.requestMethod = "GET"
-        connection.setRequestProperty("User-Agent", "TripStatsAndroid/1.0")
+        connection.setRequestProperty("User-Agent", "ThrottleLogAndroid/1.0")
         connection.connectTimeout = 5000
         connection.readTimeout = 5000
 
@@ -638,8 +640,17 @@ class LocationRepositoryImpl @Inject constructor(
             val elements = json.getJSONArray("elements")
             if (elements.length() > 0) {
                 val tags = elements.getJSONObject(0).getJSONObject("tags")
-                val maxspeed = tags.optString("maxspeed")
-                return maxspeed.filter { it.isDigit() }.toIntOrNull()
+                val rawValue = tags.optString("maxspeed", "").lowercase()
+                
+                if (rawValue.isEmpty()) return null
+                
+                val numericValue = rawValue.filter { it.isDigit() }.toFloatOrNull() ?: return null
+                
+                return when {
+                    rawValue.contains("mph") -> numericValue * 0.44704f // Convert MPH to m/s
+                    rawValue.contains("km/h") || rawValue.contains("kph") -> numericValue * 0.27778f // Convert KM/H to m/s
+                    else -> numericValue * 0.27778f // Default to KM/H per OSM standard for numeric-only tags
+                }
             }
         } finally {
             connection.disconnect()

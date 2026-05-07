@@ -41,6 +41,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import kotlin.math.abs
 import kotlin.math.sqrt
 
 @AndroidEntryPoint
@@ -58,6 +59,8 @@ class TrackingService : Service(), SensorEventListener {
     private var accelerometer: Sensor? = null
     private var linearAccelerometer: Sensor? = null
     private var currentGForce = 0f
+    private var currentGX = 0f
+    private var currentGY = 0f
     private var isAccelerometerRegistered = false
     private var lastMovementTime = SystemClock.elapsedRealtime()
 
@@ -184,16 +187,26 @@ class TrackingService : Service(), SensorEventListener {
                 val z = event.values[2]
                 val acceleration = sqrt((x * x + y * y + z * z).toDouble()).toFloat()
                 currentGForce = acceleration / SensorManager.GRAVITY_EARTH
-                backgroundExecutor?.submit {
-                    runBlocking { locationRepository.updateLiveGForce(x / 9.8f, y / 9.8f, currentGForce) }
-                }
             }
             Sensor.TYPE_LINEAR_ACCELERATION -> {
                 val x = event.values[0]
                 val y = event.values[1]
                 val z = event.values[2]
+                
+                // Driver Perspective Alignment:
+                // We assume common dashboard mount (phone upright or slightly tilted)
+                // Lateral (X): Right is positive.
+                // Longitudinal (Y/Z blend): Forward is positive.
+                // Linear Acceleration subtracts gravity, so resting is 0,0,0.
+                
+                currentGX = x / SensorManager.GRAVITY_EARTH
+                // Use a simple blend of Y and Z for longitudinal to handle different tilt angles
+                val longitudinalRaw = if (abs(y) > abs(z)) y else -z
+                currentGY = longitudinalRaw / SensorManager.GRAVITY_EARTH
+
                 backgroundExecutor?.submit {
                     runBlocking { 
+                        locationRepository.updateLiveGForce(currentGX, currentGY, currentGForce)
                         val repo = locationRepository
                         if (repo is com.websmithing.gpstracker.data.repository.LocationRepositoryImpl) {
                             repo.updateLinearAcceleration(x, y, z)
@@ -275,7 +288,7 @@ class TrackingService : Service(), SensorEventListener {
 
         backgroundExecutor?.submit {
             try {
-                runBlocking { locationRepository.saveLocationWithGForce(currentLocation, currentGForce) }
+                runBlocking { locationRepository.saveLocationWithGForce(currentLocation, currentGX, currentGY, currentGForce) }
             } catch (e: Exception) {
                 Timber.e(e, "Failed to save location")
             }

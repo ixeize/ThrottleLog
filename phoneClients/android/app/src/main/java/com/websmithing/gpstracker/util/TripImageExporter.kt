@@ -44,6 +44,16 @@ class TripImageExporter(private val context: Context) {
         return bitmap
     }
 
+    fun createHeatmapPreview(points: List<TripPointEntity>, width: Int, height: Int): Bitmap {
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.TRANSPARENT)
+        if (points.isNotEmpty()) {
+            drawHeatmapPath(canvas, points, 0, 0, width, height, paddingFactor = 0.1f)
+        }
+        return bitmap
+    }
+
     fun createTripSummary(
         trip: TripEntity, 
         points: List<TripPointEntity>, 
@@ -162,6 +172,78 @@ class TripImageExporter(private val context: Context) {
         markerPaint.color = COLOR_LIME
         canvas.drawCircle(offsetX + (end.longitude - minLon).toFloat() * scale, 
                           offsetY + actualH - (end.latitude - minLat).toFloat() * scale, 26f, markerPaint)
+    }
+
+    private fun drawHeatmapPath(
+        canvas: Canvas,
+        points: List<TripPointEntity>,
+        x: Int,
+        y: Int,
+        w: Int,
+        h: Int,
+        paddingFactor: Float = 0f
+    ) {
+        if (points.size < 2) return
+
+        val lats = points.map { it.latitude }
+        val lons = points.map { it.longitude }
+        val minLat = lats.min(); val maxLat = lats.max()
+        val minLon = lons.min(); val maxLon = lons.max()
+
+        val latRange = (maxLat - minLat).coerceAtLeast(0.00001)
+        val lonRange = (maxLon - minLon).coerceAtLeast(0.00001)
+        
+        val padW = w * paddingFactor
+        val padH = h * paddingFactor
+        val innerW = w - (padW * 2)
+        val innerH = h - (padH * 2)
+
+        val scale = minOf(innerW / lonRange, innerH / latRange).toFloat()
+        
+        val actualW = (lonRange * scale).toFloat()
+        val actualH = (latRange * scale).toFloat()
+        val offsetX = x + padW + (innerW - actualW) / 2
+        val offsetY = y + padH + (innerH - actualH) / 2
+
+        val maxSpeed = points.maxOf { it.speed }.coerceAtLeast(1f)
+
+        val paint = Paint().apply {
+            strokeWidth = 14f
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+            isAntiAlias = true
+        }
+
+        for (i in 0 until points.size - 1) {
+            val p1 = points[i]
+            val p2 = points[i + 1]
+            val avgSpeed = (p1.speed + p2.speed) / 2f
+            val ratio = avgSpeed / maxSpeed
+            paint.color = interpolateColor(ratio)
+
+            val x1 = offsetX + (p1.longitude - minLon).toFloat() * scale
+            val y1 = offsetY + actualH - (p1.latitude - minLat).toFloat() * scale
+            val x2 = offsetX + (p2.longitude - minLon).toFloat() * scale
+            val y2 = offsetY + actualH - (p2.latitude - minLat).toFloat() * scale
+            
+            canvas.drawLine(x1, y1, x2, y2, paint)
+        }
+    }
+
+    private fun interpolateColor(ratio: Float): Int {
+        val colors = intArrayOf(Color.BLUE, Color.CYAN, Color.GREEN, Color.YELLOW, Color.RED)
+        val idx = (ratio * (colors.size - 1)).toInt().coerceIn(0, colors.size - 2)
+        val localRatio = (ratio * (colors.size - 1)) - idx
+        
+        val start = colors[idx]
+        val end = colors[idx + 1]
+        
+        return Color.rgb(
+            (Color.red(start) + (Color.red(end) - Color.red(start)) * localRatio).toInt(),
+            (Color.green(start) + (Color.green(end) - Color.green(start)) * localRatio).toInt(),
+            (Color.blue(start) + (Color.blue(end) - Color.blue(start)) * localRatio).toInt()
+        )
     }
 
     private fun drawSelectiveStats(

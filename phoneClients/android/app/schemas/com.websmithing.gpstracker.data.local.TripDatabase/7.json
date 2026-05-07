@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 7,
-    "identityHash": "7ab3e8a0cf20252d094032a79d35b817",
+    "identityHash": "302f7de6c883e9cbe641c89959378e4b",
     "entities": [
       {
         "tableName": "trips",
@@ -110,7 +110,7 @@
       },
       {
         "tableName": "trip_points",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `tripId` INTEGER NOT NULL, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `speed` REAL NOT NULL, `elevation` REAL NOT NULL, `bearing` REAL NOT NULL, `accuracy` REAL NOT NULL, `gForce` REAL NOT NULL, `timestamp` INTEGER NOT NULL, `isTurn` INTEGER NOT NULL, `isHarshEvent` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `tripId` INTEGER NOT NULL, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `speed` REAL NOT NULL, `elevation` REAL NOT NULL, `bearing` REAL NOT NULL, `accuracy` REAL NOT NULL, `gForce` REAL NOT NULL, `gX` REAL NOT NULL, `gY` REAL NOT NULL, `timestamp` INTEGER NOT NULL, `isTurn` INTEGER NOT NULL, `isHarshEvent` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -163,6 +163,18 @@
           {
             "fieldPath": "gForce",
             "columnName": "gForce",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gX",
+            "columnName": "gX",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gY",
+            "columnName": "gY",
             "affinity": "REAL",
             "notNull": true
           },
@@ -286,7 +298,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7ab3e8a0cf20252d094032a79d35b817')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '302f7de6c883e9cbe641c89959378e4b')"
     ]
   }
 }

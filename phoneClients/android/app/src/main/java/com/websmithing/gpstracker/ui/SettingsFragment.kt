@@ -236,7 +236,8 @@ class SettingsFragment : Fragment() {
                 }
                 launch {
                     viewModel.bluetoothAutoStartDevice.collect { address ->
-                        tvBtDeviceLabel.text = "Auto-Start Device: ${address ?: "None"}"
+                        val displayAddress = if (address.isNullOrEmpty()) "None" else address
+                        tvBtDeviceLabel.text = "Auto-Start Device: $displayAddress"
                     }
                 }
             }

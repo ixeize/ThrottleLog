@@ -33,7 +33,8 @@ object AppModule {
             TripDatabase::class.java,
             "trip_database"
         )
-            .addMigrations(TripDatabase.MIGRATION_6_7)
+            .addMigrations(TripDatabase.MIGRATION_6_7, TripDatabase.MIGRATION_7_8)
+            .fallbackToDestructiveMigration()
             .build()
     }
 

@@ -274,18 +274,19 @@ class HomeFragment : Fragment() {
                     }.collect { (speedMs, system) ->
                         val convertedSpeed = if (system == "metric") (speedMs * 3.6f).roundToInt() else (speedMs * 2.23694f).roundToInt()
                         animateSpeed(convertedSpeed)
-
-                        // Check Speed Limit Haptic
-                        val limit = viewModel.currentSpeedLimit.value
-                        if (limit != null && convertedSpeed > limit + 5) {
-                            performHeavyHapticFeedback()
-                        }
                     }
                 }
 
                 launch {
-                    viewModel.currentSpeedLimit.collect { limit ->
-                        tvSpeedLimit.text = if (limit != null) getString(R.string.label_speed_limit_format, limit.toString()) else getString(R.string.label_speed_limit_format, "--")
+                    combine(viewModel.currentSpeedLimit, viewModel.unitSystem) { limitMs, system ->
+                        limitMs to system
+                    }.collect { (limitMs, system) ->
+                        if (limitMs != null) {
+                            val convertedLimit = if (system == "metric") (limitMs * 3.6f).roundToInt() else (limitMs * 2.23694f).roundToInt()
+                            tvSpeedLimit.text = getString(R.string.label_speed_limit_format, convertedLimit.toString())
+                        } else {
+                            tvSpeedLimit.text = getString(R.string.label_speed_limit_format, "--")
+                        }
                     }
                 }
 
@@ -300,13 +301,14 @@ class HomeFragment : Fragment() {
 
                 launch {
                     viewModel.liveGForce.collect { data ->
-                        smoothedGX = smoothedGX + alpha * (-data.x - smoothedGX)
+                        // Smooth the transitions using a low-pass filter
+                        smoothedGX = smoothedGX + alpha * (data.x - smoothedGX)
                         smoothedGY = smoothedGY + alpha * (data.y - smoothedGY)
                         
-                        val scale = 22f 
+                        val scale = 25f 
                         gPuck.animate()
-                            .translationX(smoothedGX * scale)
-                            .translationY(smoothedGY * scale)
+                            .translationX(smoothedGX * scale)   // Right turn = Positive X = Move Right
+                            .translationY(-smoothedGY * scale)  // Forward accel = Positive Y = Move Up
                             .setDuration(100)
                             .start()
                     }

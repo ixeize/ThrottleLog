@@ -164,10 +164,11 @@ class SettingsRepositoryImpl @Inject constructor(
                 @Suppress("UNCHECKED_CAST")
                 val value = when (defaultValue) {
                     is Boolean -> prefs.getBoolean(key, defaultValue) as T
-                    is String -> (prefs.getString(key, defaultValue) ?: defaultValue) as T
+                    is String -> prefs.getString(key, defaultValue) as T
                     is Int -> prefs.getInt(key, defaultValue) as T
                     is Float -> prefs.getFloat(key, defaultValue) as T
                     is Long -> prefs.getLong(key, defaultValue) as T
+                    null -> prefs.getString(key, null) as T
                     else -> throw IllegalArgumentException("Unsupported type")
                 }
                 trySend(value)
@@ -181,6 +182,7 @@ class SettingsRepositoryImpl @Inject constructor(
             is Int -> sharedPreferences.getInt(key, defaultValue) as T
             is Float -> sharedPreferences.getFloat(key, defaultValue) as T
             is Long -> sharedPreferences.getLong(key, defaultValue) as T
+            null -> sharedPreferences.getString(key, null) as T
             else -> throw IllegalArgumentException("Unsupported type")
         }
         trySend(initialValue)
@@ -250,9 +252,9 @@ class SettingsRepositoryImpl @Inject constructor(
         withContext(Dispatchers.IO) { sharedPreferences.edit().putBoolean(KEY_BLUETOOTH_AUTO_START, enabled).apply() }
     }
 
-    override fun getBluetoothAutoStartDevice(): Flow<String?> = preferenceFlow(KEY_BLUETOOTH_AUTO_START_DEVICE, null as String?)
+    override fun getBluetoothAutoStartDevice(): Flow<String?> = preferenceFlow(KEY_BLUETOOTH_AUTO_START_DEVICE, "")
     override suspend fun setBluetoothAutoStartDevice(address: String?) {
-        withContext(Dispatchers.IO) { sharedPreferences.edit().putString(KEY_BLUETOOTH_AUTO_START_DEVICE, address).apply() }
+        withContext(Dispatchers.IO) { sharedPreferences.edit().putString(KEY_BLUETOOTH_AUTO_START_DEVICE, address ?: "").apply() }
     }
 
     override fun getGForceOffsets(): Flow<Triple<Float, Float, Float>> = flow {

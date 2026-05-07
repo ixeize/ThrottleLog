@@ -178,6 +178,7 @@
     <string name="label_peak_alt">PEAK ALT</string>
     <string name="label_avg_accuracy">AVG ACCURACY</string>
     <string name="label_total_turns">TOTAL TURNS</string>
+    <string name="btn_reset_zoom">Reset Zoom</string>
 
     <string name="btn_delete_trip">DELETE TRIP</string>
     <string name="delete_trip_confirm_title">Delete Trip?</string>

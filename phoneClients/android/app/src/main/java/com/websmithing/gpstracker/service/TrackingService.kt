@@ -56,6 +56,7 @@ class TrackingService : Service(), SensorEventListener {
     
     private lateinit var sensorManager: SensorManager
     private var accelerometer: Sensor? = null
+    private var linearAccelerometer: Sensor? = null
     private var currentGForce = 0f
     private var isAccelerometerRegistered = false
     private var lastMovementTime = SystemClock.elapsedRealtime()
@@ -78,14 +79,16 @@ class TrackingService : Service(), SensorEventListener {
         
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        linearAccelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)
 
         observeSettings()
     }
 
     private fun observeSettings() {
         MainScope().launch {
-            locationRepository.isPerformanceMode.collect { 
+            locationRepository.isPerformanceMode.collect { isPerf ->
                 if (locationCallback != null) startLocationUpdates() 
+                if (isPerf) registerAccelerometer() // Re-register with faster delay
             }
         }
         MainScope().launch {
@@ -146,11 +149,23 @@ class TrackingService : Service(), SensorEventListener {
     }
 
     private fun registerAccelerometer() {
-        if (!isAccelerometerRegistered) {
-            accelerometer?.let {
-                sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
-                isAccelerometerRegistered = true
-            }
+        if (isAccelerometerRegistered) {
+            sensorManager.unregisterListener(this)
+            isAccelerometerRegistered = false
+        }
+        
+        val delay = if (locationRepository.isPerformanceMode.value) {
+            SensorManager.SENSOR_DELAY_FASTEST
+        } else {
+            SensorManager.SENSOR_DELAY_UI
+        }
+
+        accelerometer?.let {
+            sensorManager.registerListener(this, it, delay)
+            isAccelerometerRegistered = true
+        }
+        linearAccelerometer?.let {
+            sensorManager.registerListener(this, it, delay)
         }
     }
 
@@ -162,14 +177,29 @@ class TrackingService : Service(), SensorEventListener {
     }
     
     override fun onSensorChanged(event: SensorEvent?) {
-        if (event?.sensor?.type == Sensor.TYPE_ACCELEROMETER) {
-            val x = event.values[0]
-            val y = event.values[1]
-            val z = event.values[2]
-            val acceleration = sqrt((x * x + y * y + z * z).toDouble()).toFloat()
-            currentGForce = acceleration / SensorManager.GRAVITY_EARTH
-            backgroundExecutor?.submit {
-                runBlocking { locationRepository.updateLiveGForce(x / 9.8f, y / 9.8f, currentGForce) }
+        when (event?.sensor?.type) {
+            Sensor.TYPE_ACCELEROMETER -> {
+                val x = event.values[0]
+                val y = event.values[1]
+                val z = event.values[2]
+                val acceleration = sqrt((x * x + y * y + z * z).toDouble()).toFloat()
+                currentGForce = acceleration / SensorManager.GRAVITY_EARTH
+                backgroundExecutor?.submit {
+                    runBlocking { locationRepository.updateLiveGForce(x / 9.8f, y / 9.8f, currentGForce) }
+                }
+            }
+            Sensor.TYPE_LINEAR_ACCELERATION -> {
+                val x = event.values[0]
+                val y = event.values[1]
+                val z = event.values[2]
+                backgroundExecutor?.submit {
+                    runBlocking { 
+                        val repo = locationRepository
+                        if (repo is com.websmithing.gpstracker.data.repository.LocationRepositoryImpl) {
+                            repo.updateLinearAcceleration(x, y, z)
+                        }
+                    }
+                }
             }
         }
     }
@@ -205,16 +235,17 @@ class TrackingService : Service(), SensorEventListener {
         locationCallback?.let { fusedLocationProviderClient.removeLocationUpdates(it) }
 
         try {
-            val intervalSeconds = if (locationRepository.isPerformanceMode.value) {
-                1
+            val isPerfMode = locationRepository.isPerformanceMode.value
+            val intervalSeconds = if (isPerfMode) {
+                0 // As fast as possible
             } else {
                 runBlocking { settingsRepository.getCurrentTrackingInterval() }
             }
             val intervalMillis = intervalSeconds.toLong() * 1000L
             
             val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, intervalMillis)
-                .setMinUpdateIntervalMillis(intervalMillis / 2)
-                .setMaxUpdateDelayMillis(intervalMillis)
+                .setMinUpdateIntervalMillis(if (isPerfMode) 0 else intervalMillis / 2)
+                .setMaxUpdateDelayMillis(if (isPerfMode) 0 else intervalMillis)
                 .build()
             
             locationCallback = object : LocationCallback() {

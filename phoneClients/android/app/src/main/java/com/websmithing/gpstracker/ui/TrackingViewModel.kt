@@ -71,6 +71,9 @@ open class TrackingViewModel @Inject constructor(
     val lastOilChangeMileage: Flow<Float> = settingsRepository.getLastOilChangeMileage()
     val lastTireRotationMileage: Flow<Float> = settingsRepository.getLastTireRotationMileage()
 
+    val bluetoothAutoStart: Flow<Boolean> = settingsRepository.getBluetoothAutoStart()
+    val bluetoothAutoStartDevice: Flow<String?> = settingsRepository.getBluetoothAutoStartDevice()
+
     private val _isHudMode = MutableStateFlow(false)
     val isHudMode: StateFlow<Boolean> = _isHudMode.asStateFlow()
 
@@ -138,6 +141,14 @@ open class TrackingViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setTireRotationInterval(miles) }
     }
 
+    fun setBluetoothAutoStart(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setBluetoothAutoStart(enabled) }
+    }
+
+    fun setBluetoothAutoStartDevice(address: String?) {
+        viewModelScope.launch { settingsRepository.setBluetoothAutoStartDevice(address) }
+    }
+
     fun resetOilChange() {
         viewModelScope.launch {
             val currentTotal = locationRepository.totalDistanceAllTime.first()
@@ -201,6 +212,12 @@ open class TrackingViewModel @Inject constructor(
     fun clearAllTrips() {
         viewModelScope.launch {
             locationRepository.clearAllData()
+        }
+    }
+
+    fun deleteTrip(tripId: Long) {
+        viewModelScope.launch {
+            locationRepository.deleteTrip(tripId)
         }
     }
 

@@ -20,11 +20,11 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="300dp"
+                app:cardBackgroundColor="@color/surface"
                 app:cardCornerRadius="@dimen/card_corner_radius"
                 app:cardElevation="0dp"
-                app:strokeWidth="1dp"
                 app:strokeColor="@color/surfaceVariant"
-                app:cardBackgroundColor="@color/surface">
+                app:strokeWidth="1dp">
 
                 <FrameLayout
                     android:layout_width="match_parent"
@@ -34,9 +34,9 @@
                         android:id="@+id/ivTripPath"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:scaleType="centerInside"
+                        android:contentDescription="@null"
                         android:padding="16dp"
-                        android:contentDescription="@null" />
+                        android:scaleType="centerInside" />
 
                     <androidx.fragment.app.FragmentContainerView
                         android:id="@+id/mapContainer"
@@ -45,14 +45,59 @@
                         android:layout_height="match_parent"
                         android:visibility="gone" />
 
+                    <!-- Scrubbing Snapshot Card -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardScrubSnapshot"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|start"
+                        android:layout_margin="12dp"
+                        android:visibility="gone"
+                        app:cardBackgroundColor="#CC000000"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="4dp"
+                        app:strokeColor="@color/telemetryPop"
+                        app:strokeWidth="1dp">
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="10dp">
+                            <TextView
+                                android:id="@+id/tvScrubSpeed"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/telemetryPop"
+                                android:textSize="14sp"
+                                android:textStyle="bold"
+                                tools:text="45.2 MPH" />
+                            <TextView
+                                android:id="@+id/tvScrubG"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/white"
+                                android:textSize="11sp"
+                                tools:text="1.12 G" />
+                            <TextView
+                                android:id="@+id/tvScrubAlt"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/white"
+                                android:textSize="11sp"
+                                android:alpha="0.7"
+                                tools:text="125 m" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
                     <com.google.android.material.button.MaterialButtonToggleGroup
                         android:id="@+id/toggleGroup"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="top|end"
                         android:layout_margin="12dp"
-                        app:singleSelection="true"
-                        app:checkedButton="@+id/btnShowPath">
+                        app:checkedButton="@+id/btnShowPath"
+                        app:singleSelection="true">
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnShowPath"
                             style="@style/Widget.Material3.Button.TonalButton"
@@ -61,6 +106,7 @@
                             android:text="@string/btn_path"
                             android:textColor="@color/telemetryPop"
                             android:textSize="11sp" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnShowMap"
                             style="@style/Widget.Material3.Button.TonalButton"
@@ -78,11 +124,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
                 android:layout_marginTop="16dp"
+                app:cardBackgroundColor="@color/surfaceVariant"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/surfaceVariant"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/surfaceVariant">
+                app:strokeColor="@color/surfaceVariant"
+                app:strokeWidth="1dp">
 
                 <com.github.mikephil.charting.charts.LineChart
                     android:id="@+id/speedChart"
@@ -97,17 +143,17 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
-                android:textStyle="bold"
                 android:textColor="@color/onSurface"
+                android:textStyle="bold"
                 tools:text="Seattle Trip" />
 
             <TextView
                 android:id="@+id/tvDetailDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:alpha="0.7"
                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 android:textColor="@color/onSurface"
-                android:alpha="0.7"
                 tools:text="May 4, 2026 14:30" />
 
             <!-- Stats Section -->
@@ -121,31 +167,34 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
+                    app:cardBackgroundColor="@color/surfaceVariant"
                     app:cardCornerRadius="@dimen/small_card_corner_radius"
                     app:cardElevation="0dp"
-                    app:cardBackgroundColor="@color/surfaceVariant"
-                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toStartOf="@+id/cardDur"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="16dp">
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/label_distance"
-                            android:textStyle="bold"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
                             android:textColor="@color/telemetryPop"
-                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
+                            android:textStyle="bold" />
+
                         <TextView
                             android:id="@+id/tvDetailDistance"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                             android:textColor="@color/onSurface"
-                            android:textStyle="bold"
-                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -154,31 +203,34 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
+                    app:cardBackgroundColor="@color/surfaceVariant"
                     app:cardCornerRadius="@dimen/small_card_corner_radius"
                     app:cardElevation="0dp"
-                    app:cardBackgroundColor="@color/surfaceVariant"
-                    app:layout_constraintStart_toEndOf="@id/cardDist"
                     app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/cardDist"
                     app:layout_constraintTop_toTopOf="parent">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="16dp">
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/label_duration"
-                            android:textStyle="bold"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
                             android:textColor="@color/telemetryPop"
-                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
+                            android:textStyle="bold" />
+
                         <TextView
                             android:id="@+id/tvDetailDuration"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                             android:textColor="@color/onSurface"
-                            android:textStyle="bold"
-                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -188,31 +240,34 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:layout_marginEnd="6dp"
+                    app:cardBackgroundColor="@color/surfaceVariant"
                     app:cardCornerRadius="@dimen/small_card_corner_radius"
                     app:cardElevation="0dp"
-                    app:cardBackgroundColor="@color/surfaceVariant"
-                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toStartOf="@+id/cardGForce"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/cardDist">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="16dp">
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/label_max_speed"
-                            android:textStyle="bold"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
                             android:textColor="@color/telemetryPop"
-                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
+                            android:textStyle="bold" />
+
                         <TextView
                             android:id="@+id/tvDetailMaxSpeed"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                             android:textColor="@color/onSurface"
-                            android:textStyle="bold"
-                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -221,33 +276,36 @@
                     android:id="@+id/cardGForce"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
                     android:layout_marginStart="6dp"
+                    android:layout_marginTop="12dp"
+                    app:cardBackgroundColor="@color/surfaceVariant"
                     app:cardCornerRadius="@dimen/small_card_corner_radius"
                     app:cardElevation="0dp"
-                    app:cardBackgroundColor="@color/surfaceVariant"
-                    app:layout_constraintStart_toEndOf="@id/cardMax"
                     app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/cardMax"
                     app:layout_constraintTop_toBottomOf="@id/cardDur">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="16dp">
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/label_max_gforce"
-                            android:textStyle="bold"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
                             android:textColor="@color/telemetryPop"
-                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
+                            android:textStyle="bold" />
+
                         <TextView
                             android:id="@+id/tvDetailGForce"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                             android:textColor="@color/onSurface"
-                            android:textStyle="bold"
-                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -257,31 +315,34 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:layout_marginEnd="6dp"
+                    app:cardBackgroundColor="@color/surfaceVariant"
                     app:cardCornerRadius="@dimen/small_card_corner_radius"
                     app:cardElevation="0dp"
-                    app:cardBackgroundColor="@color/surfaceVariant"
-                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toStartOf="@+id/cardHarsh"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/cardMax">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="16dp">
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/label_turns"
-                            android:textStyle="bold"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
                             android:textColor="@color/telemetryPop"
-                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
+                            android:textStyle="bold" />
+
                         <TextView
                             android:id="@+id/tvDetailTurns"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                             android:textColor="@color/onSurface"
-                            android:textStyle="bold"
-                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -290,33 +351,36 @@
                     android:id="@+id/cardHarsh"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
                     android:layout_marginStart="6dp"
+                    android:layout_marginTop="12dp"
+                    app:cardBackgroundColor="@color/surfaceVariant"
                     app:cardCornerRadius="@dimen/small_card_corner_radius"
                     app:cardElevation="0dp"
-                    app:cardBackgroundColor="@color/surfaceVariant"
-                    app:layout_constraintStart_toEndOf="@id/cardTurns"
                     app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/cardTurns"
                     app:layout_constraintTop_toBottomOf="@id/cardGForce">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="16dp">
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/label_harsh_events"
-                            android:textStyle="bold"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
                             android:textColor="@color/telemetryPop"
-                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
+                            android:textStyle="bold" />
+
                         <TextView
                             android:id="@+id/tvDetailHarsh"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                             android:textColor="@color/onSurface"
-                            android:textStyle="bold"
-                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -327,13 +391,53 @@
                 android:layout_width="match_parent"
                 android:layout_height="64dp"
                 android:layout_marginTop="24dp"
+                android:backgroundTint="@color/surfaceVariant"
                 android:text="@string/action_export_image"
                 android:textColor="@color/colorPrimary"
                 android:textStyle="bold"
-                app:icon="@android:drawable/ic_menu_share"
-                app:iconTint="@color/colorPrimary"
                 app:cornerRadius="16dp"
-                android:backgroundTint="@color/surfaceVariant" />
+                app:icon="@android:drawable/ic_menu_share"
+                app:iconTint="@color/colorPrimary" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnExportGPX"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_height="64dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="4dp"
+                    android:text="GPX"
+                    android:textColor="@color/colorPrimary"
+                    app:cornerRadius="16dp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnExportCSV"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_height="64dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:text="CSV"
+                    android:textColor="@color/colorPrimary"
+                    app:cornerRadius="16dp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDeleteTrip"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="8dp"
+                android:text="@string/btn_delete_trip"
+                android:textColor="@color/colorError"
+                android:textStyle="bold"
+                app:cornerRadius="16dp"
+                app:icon="@android:drawable/ic_menu_delete"
+                app:iconTint="@color/colorError" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

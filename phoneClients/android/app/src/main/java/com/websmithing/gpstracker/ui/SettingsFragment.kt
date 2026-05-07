@@ -51,6 +51,11 @@ class SettingsFragment : Fragment() {
     private lateinit var sliderTireInterval: Slider
     private lateinit var tvTireIntervalLabel: TextView
 
+    private lateinit var switchBtAutoStart: MaterialSwitch
+    private lateinit var llBtDevicePicker: View
+    private lateinit var tvBtDeviceLabel: TextView
+    private lateinit var btnPickBtDevice: MaterialButton
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_settings, container, false)
     }
@@ -96,6 +101,11 @@ class SettingsFragment : Fragment() {
         tvOilIntervalLabel = view.findViewById(R.id.tvOilIntervalLabel)
         sliderTireInterval = view.findViewById(R.id.sliderTireInterval)
         tvTireIntervalLabel = view.findViewById(R.id.tvTireIntervalLabel)
+
+        switchBtAutoStart = view.findViewById(R.id.switchBtAutoStart)
+        llBtDevicePicker = view.findViewById(R.id.llBtDevicePicker)
+        tvBtDeviceLabel = view.findViewById(R.id.tvBtDeviceLabel)
+        btnPickBtDevice = view.findViewById(R.id.btnPickBtDevice)
     }
 
     private fun setupListeners() {
@@ -158,6 +168,12 @@ class SettingsFragment : Fragment() {
             viewModel.setTireRotationInterval(value.toInt())
             tvTireIntervalLabel.text = getString(R.string.label_tire_rotation_format, value.toInt())
         }
+
+        switchBtAutoStart.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setBluetoothAutoStart(isChecked)
+            llBtDevicePicker.visibility = if (isChecked) View.VISIBLE else View.GONE
+        }
+        btnPickBtDevice.setOnClickListener { showBtDevicePicker() }
     }
 
     private fun observeViewModel() {
@@ -212,7 +228,48 @@ class SettingsFragment : Fragment() {
                         tvTireIntervalLabel.text = getString(R.string.label_tire_rotation_format, it)
                     }
                 }
+                launch {
+                    viewModel.bluetoothAutoStart.collect {
+                        switchBtAutoStart.isChecked = it
+                        llBtDevicePicker.visibility = if (it) View.VISIBLE else View.GONE
+                    }
+                }
+                launch {
+                    viewModel.bluetoothAutoStartDevice.collect { address ->
+                        tvBtDeviceLabel.text = "Auto-Start Device: ${address ?: "None"}"
+                    }
+                }
             }
+        }
+    }
+
+    private fun showBtDevicePicker() {
+        val bluetoothManager = requireContext().getSystemService(android.content.Context.BLUETOOTH_SERVICE) as android.bluetooth.BluetoothManager
+        val adapter = bluetoothManager.adapter
+        
+        if (adapter == null) {
+            android.widget.Toast.makeText(requireContext(), "Bluetooth not supported", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        try {
+            val pairedDevices = adapter.bondedDevices.toList()
+            if (pairedDevices.isEmpty()) {
+                android.widget.Toast.makeText(requireContext(), "No paired devices found", android.widget.Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            val deviceNames = pairedDevices.map { it.name ?: "Unknown" }.toTypedArray()
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Select Bluetooth Device")
+                .setItems(deviceNames) { _, which ->
+                    val selectedDevice = pairedDevices[which]
+                    viewModel.setBluetoothAutoStartDevice(selectedDevice.address)
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        } catch (e: SecurityException) {
+            android.widget.Toast.makeText(requireContext(), "Bluetooth permission required", android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 }

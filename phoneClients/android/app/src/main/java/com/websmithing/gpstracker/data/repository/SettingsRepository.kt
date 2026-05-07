@@ -66,6 +66,11 @@ interface SettingsRepository {
     fun getCaffinate(): Flow<Boolean>
     suspend fun setCaffinate(enabled: Boolean)
 
+    fun getBluetoothAutoStart(): Flow<Boolean>
+    suspend fun setBluetoothAutoStart(enabled: Boolean)
+    fun getBluetoothAutoStartDevice(): Flow<String?>
+    suspend fun setBluetoothAutoStartDevice(address: String?)
+
     fun getGForceOffsets(): Flow<Triple<Float, Float, Float>>
     suspend fun saveGForceOffsets(x: Float, y: Float, z: Float)
 

@@ -63,6 +63,15 @@ class TripDetailFragment : Fragment() {
     private lateinit var tvGForce: TextView
     private lateinit var tvHarsh: TextView
     private lateinit var btnExport: MaterialButton
+    private lateinit var btnDelete: MaterialButton
+
+    private lateinit var btnExportGPX: MaterialButton
+    private lateinit var btnExportCSV: MaterialButton
+
+    private lateinit var cardScrubSnapshot: View
+    private lateinit var tvScrubSpeed: TextView
+    private lateinit var tvScrubG: TextView
+    private lateinit var tvScrubAlt: TextView
 
     private lateinit var trip: TripEntity
     private lateinit var points: List<TripPointEntity>
@@ -134,8 +143,21 @@ class TripDetailFragment : Fragment() {
         tvGForce = view.findViewById(R.id.tvDetailGForce)
         tvHarsh = view.findViewById(R.id.tvDetailHarsh)
         btnExport = view.findViewById(R.id.btnDetailExport)
+        btnDelete = view.findViewById(R.id.btnDeleteTrip)
+        
+        btnExportGPX = view.findViewById(R.id.btnExportGPX)
+        btnExportCSV = view.findViewById(R.id.btnExportCSV)
+        
+        cardScrubSnapshot = view.findViewById(R.id.cardScrubSnapshot)
+        tvScrubSpeed = view.findViewById(R.id.tvScrubSpeed)
+        tvScrubG = view.findViewById(R.id.tvScrubG)
+        tvScrubAlt = view.findViewById(R.id.tvScrubAlt)
         
         btnExport.setOnClickListener { showAdvancedExportUI() }
+        btnDelete.setOnClickListener { showDeleteConfirmation() }
+        
+        btnExportGPX.setOnClickListener { exportData("gpx") }
+        btnExportCSV.setOnClickListener { exportData("csv") }
         
         toggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) {
@@ -181,9 +203,69 @@ class TripDetailFragment : Fragment() {
             axisLeft.textColor = Color.LTGRAY
             axisLeft.gridColor = Color.parseColor("#1C1C1E")
             setTouchEnabled(true)
+
+            setOnChartValueSelectedListener(object : com.github.mikephil.charting.listener.OnChartValueSelectedListener {
+                override fun onValueSelected(e: Entry?, h: com.github.mikephil.charting.highlight.Highlight?) {
+                    e?.let { entry ->
+                        val index = entry.x.toInt()
+                        if (index in points.indices) {
+                            showScrubPoint(points[index], unitSystem)
+                        }
+                    }
+                }
+                override fun onNothingSelected() {
+                    cardScrubSnapshot.visibility = View.GONE
+                }
+            })
+
             animateX(800)
             invalidate()
         }
+    }
+
+    private fun showScrubPoint(point: TripPointEntity, unitSystem: String) {
+        cardScrubSnapshot.visibility = View.VISIBLE
+
+        val isMetric = unitSystem == "metric"
+        val speed = if (isMetric) point.speed * 3.6f else point.speed * 2.23694f
+        tvScrubSpeed.text = "${speedFormatter.format(speed)} ${if (isMetric) "KM/H" else "MPH"}"
+        tvScrubG.text = getString(R.string.gforce_format, point.gForce)
+        tvScrubAlt.text = getString(R.string.elevation_format, point.elevation.toInt())
+
+        googleMap?.let { map ->
+            val ll = LatLng(point.latitude, point.longitude)
+            map.animateCamera(CameraUpdateFactory.newLatLng(ll))
+        }
+    }
+
+    private fun exportData(format: String) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val content = if (format == "gpx") {
+                com.websmithing.gpstracker.util.DataExporter.generateGPX(trip, points)
+            } else {
+                com.websmithing.gpstracker.util.DataExporter.generateCSV(points)
+            }
+
+            val fileName = "trip_${trip.id}.${format}"
+            saveTextFileToCache(content, fileName)?.let { uri ->
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = if (format == "gpx") "application/gpx+xml" else "text/csv"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(intent, "Export Trip Data"))
+            }
+        }
+    }
+
+    private suspend fun saveTextFileToCache(content: String, fileName: String): Uri? = withContext(Dispatchers.IO) {
+        try {
+            val cachePath = File(requireContext().cacheDir, "exports")
+            cachePath.mkdirs()
+            val file = File(cachePath, fileName)
+            file.writeText(content)
+            FileProvider.getUriForFile(requireContext(), "${requireContext().applicationContext.packageName}.fileprovider", file)
+        } catch (e: Exception) { null }
     }
 
     private fun setupMap(points: List<TripPointEntity>) {
@@ -324,5 +406,17 @@ class TripDetailFragment : Fragment() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         startActivity(Intent.createChooser(intent, getString(R.string.share_trip_summary)))
+    }
+
+    private fun showDeleteConfirmation() {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.delete_trip_confirm_title)
+            .setMessage(R.string.delete_trip_confirm_msg)
+            .setPositiveButton(R.string.btn_delete) { _, _ ->
+                viewModel.deleteTrip(trip.id)
+                requireActivity().onBackPressedDispatcher.onBackPressed()
+            }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
     }
 }

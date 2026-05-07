@@ -19,6 +19,7 @@ import java.util.*
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
+import kotlin.math.sqrt
 
 @Singleton
 class LocationRepositoryImpl @Inject constructor(
@@ -87,6 +88,7 @@ class LocationRepositoryImpl @Inject constructor(
     private var pointCount = 0
     private var speedSum = 0f
     
+    private var lastAccelTime: Long = 0
     private val speedQueue = LinkedList<Float>()
     private var isSmoothingEnabled = false
     private var accuracyThreshold = 50
@@ -354,13 +356,14 @@ class LocationRepositoryImpl @Inject constructor(
             val currentSpeed = location.speed
             if (currentSpeed > _maxSpeed.value) _maxSpeed.value = currentSpeed
             
-            // Speed Smoothing logic
-            if (isSmoothingEnabled) {
+            // GPS update resets our speed - effectively the "Correction" step in sensor fusion
+            _liveSpeed.value = currentSpeed
+            
+            // Speed Smoothing logic (only when not in performance mode)
+            if (isSmoothingEnabled && !_isPerformanceMode.value) {
                 speedQueue.add(currentSpeed)
                 if (speedQueue.size > 5) speedQueue.removeFirst()
                 _liveSpeed.value = speedQueue.average().toFloat()
-            } else {
-                _liveSpeed.value = currentSpeed
             }
             
             // Refined Average Speed Logic: ignore speeds below setting
@@ -405,6 +408,29 @@ class LocationRepositoryImpl @Inject constructor(
                 settingsRepository.saveCurrentTripState(tripId, speedSum, pointCount, _totalDistance.value, _maxSpeed.value, _startTime)
             }
         }
+    }
+    
+    /**
+     * Fuses Linear Acceleration (IMU) with GPS speed for high-frequency updates.
+     * This provides "Dead Reckoning" between GPS points, essential for accurate performance timers.
+     */
+    fun updateLinearAcceleration(x: Float, y: Float, z: Float) {
+        val now = System.nanoTime()
+        if (lastAccelTime != 0L && _isPerformanceMode.value && _performanceState.value == "RUNNING") {
+            val dt = (now - lastAccelTime) / 1_000_000_000f // seconds
+            
+            // Calculate magnitude of linear acceleration
+            val magnitude = sqrt(x * x + y * y + z * z)
+            
+            // Simple threshold to filter out noise/vibration
+            if (magnitude > 0.15f) {
+                // Integrate acceleration to get velocity change (deltaV)
+                // In a performance test (0-60/Drag), we assume the net acceleration is forward.
+                val deltaV = magnitude * dt
+                _liveSpeed.update { it + deltaV }
+            }
+        }
+        lastAccelTime = now
     }
     
     override suspend fun updateLiveGForce(x: Float, y: Float, total: Float) {
@@ -473,6 +499,12 @@ class LocationRepositoryImpl @Inject constructor(
         withContext(Dispatchers.IO) {
             tripDao.deleteAllPoints()
             tripDao.deleteAllTrips()
+        }
+    }
+
+    override suspend fun deleteTrip(tripId: Long) {
+        withContext(Dispatchers.IO) {
+            tripDao.deleteTripAndPoints(tripId)
         }
     }
 

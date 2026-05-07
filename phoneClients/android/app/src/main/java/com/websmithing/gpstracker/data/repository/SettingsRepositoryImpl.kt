@@ -245,6 +245,16 @@ class SettingsRepositoryImpl @Inject constructor(
         }
     }
 
+    override fun getBluetoothAutoStart(): Flow<Boolean> = preferenceFlow(KEY_BLUETOOTH_AUTO_START, false)
+    override suspend fun setBluetoothAutoStart(enabled: Boolean) {
+        withContext(Dispatchers.IO) { sharedPreferences.edit().putBoolean(KEY_BLUETOOTH_AUTO_START, enabled).apply() }
+    }
+
+    override fun getBluetoothAutoStartDevice(): Flow<String?> = preferenceFlow(KEY_BLUETOOTH_AUTO_START_DEVICE, null as String?)
+    override suspend fun setBluetoothAutoStartDevice(address: String?) {
+        withContext(Dispatchers.IO) { sharedPreferences.edit().putString(KEY_BLUETOOTH_AUTO_START_DEVICE, address).apply() }
+    }
+
     override fun getGForceOffsets(): Flow<Triple<Float, Float, Float>> = flow {
         val x = sharedPreferences.getFloat(KEY_G_OFFSET_X, 0f)
         val y = sharedPreferences.getFloat(KEY_G_OFFSET_Y, 0f)
@@ -326,5 +336,8 @@ class SettingsRepositoryImpl @Inject constructor(
         private const val KEY_TIRE_ROTATION_INTERVAL = "tire_rotation_interval"
         private const val KEY_LAST_OIL_CHANGE_MILEAGE = "last_oil_change_mileage"
         private const val KEY_LAST_TIRE_ROTATION_MILEAGE = "last_tire_rotation_mileage"
+        
+        private const val KEY_BLUETOOTH_AUTO_START = "bluetooth_auto_start"
+        private const val KEY_BLUETOOTH_AUTO_START_DEVICE = "bluetooth_auto_start_device"
     }
 }

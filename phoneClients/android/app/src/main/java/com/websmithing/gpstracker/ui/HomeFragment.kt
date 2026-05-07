@@ -52,6 +52,9 @@ class HomeFragment : Fragment() {
     private lateinit var tvAltitudeLabel: View
     private lateinit var btnHudToggle: View
     private lateinit var homeRoot: View
+    
+    private lateinit var cardBatteryWarning: View
+    private lateinit var btnFixBattery: View
 
     private val viewModel: TrackingViewModel by activityViewModels()
 
@@ -124,6 +127,13 @@ class HomeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         (requireActivity() as? androidx.appcompat.app.AppCompatActivity)?.supportActionBar?.title = getString(R.string.nav_current_trip)
+        checkBatteryOptimization()
+    }
+
+    private fun checkBatteryOptimization() {
+        val powerManager = requireContext().getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+        val isIgnoring = powerManager.isIgnoringBatteryOptimizations(requireContext().packageName)
+        cardBatteryWarning.visibility = if (isIgnoring) View.GONE else View.VISIBLE
     }
 
     private fun bindViews(view: View) {
@@ -150,12 +160,21 @@ class HomeFragment : Fragment() {
         tvAltitudeLabel = view.findViewById(R.id.tvAltitudeLabel)
         btnHudToggle = view.findViewById(R.id.btnHudToggle)
         homeRoot = view.findViewById(R.id.homeRoot)
+        
+        cardBatteryWarning = view.findViewById(R.id.cardBatteryWarning)
+        btnFixBattery = view.findViewById(R.id.btnFixBattery)
     }
 
     private fun setupListeners() {
         btnHudToggle.setOnClickListener {
             performHapticFeedback()
             viewModel.toggleHudMode()
+        }
+        btnFixBattery.setOnClickListener {
+            val intent = android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                data = android.net.Uri.parse("package:${requireContext().packageName}")
+            }
+            startActivity(intent)
         }
         trackingButton.setOnClickListener {
             performHapticFeedback()

@@ -55,4 +55,5 @@ interface LocationRepository {
     fun getAchievements(): Flow<List<com.websmithing.gpstracker.data.local.AchievementEntity>>
     fun getAllPossibleAchievements(): List<com.websmithing.gpstracker.data.local.AchievementEntity>
     suspend fun clearAllData()
+    suspend fun deleteTrip(tripId: Long)
 }

@@ -47,6 +47,18 @@ interface TripDao {
     @Query("DELETE FROM trip_points")
     suspend fun deleteAllPoints()
 
+    @Query("DELETE FROM trips WHERE id = :tripId")
+    suspend fun deleteTrip(tripId: Long)
+
+    @Query("DELETE FROM trip_points WHERE tripId = :tripId")
+    suspend fun deletePointsForTrip(tripId: Long)
+
+    @Transaction
+    suspend fun deleteTripAndPoints(tripId: Long) {
+        deletePointsForTrip(tripId)
+        deleteTrip(tripId)
+    }
+
     // Achievement Queries
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAchievement(achievement: AchievementEntity)

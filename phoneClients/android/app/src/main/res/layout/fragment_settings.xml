@@ -11,6 +11,39 @@
         android:orientation="vertical"
         android:padding="20dp">
 
+        <!-- Section: Driver Profile -->
+        <TextView
+            style="@style/SettingsHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_driver_profile" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/SettingsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilUserName"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="16dp"
+                android:hint="Driver Name"
+                app:hintTextColor="@color/telemetryPop"
+                app:placeholderTextColor="@color/telemetryPop"
+                app:startIconDrawable="@android:drawable/ic_menu_edit"
+                app:startIconTint="@color/telemetryPop"
+                app:boxStrokeColor="@color/telemetryPop">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etUserName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textPersonName"
+                    android:textColor="@color/onSurface"
+                    android:textColorHint="@color/onSurfaceVariant" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Section: Tracking Core -->
         <TextView
             style="@style/SettingsHeader"
@@ -222,10 +255,47 @@
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="12dp">
 
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchBtAutoStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="12dp"
+                    android:text="Bluetooth Auto-Start"
+                    android:textColor="@color/telemetryPop"
+                    android:thumbTint="@color/telemetryPop" />
+
+                <LinearLayout
+                    android:id="@+id/llBtDevicePicker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    android:paddingBottom="12dp">
+                    <TextView
+                        android:id="@+id/tvBtDeviceLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Connected Device: None"
+                        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                        android:textColor="@color/onSurfaceVariant" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPickBtDevice"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Pick Bluetooth Device"
+                        android:textColor="@color/telemetryPop"
+                        android:textSize="12sp"
+                        android:padding="0dp" />
+                </LinearLayout>
+
+                <View style="@style/SettingsDivider" />
+
                 <TextView
                     android:id="@+id/tvAutoStopLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
                     android:text="Auto-Stop Trip Inactivity"
                     android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
                     android:textColor="@color/telemetryPop" />
